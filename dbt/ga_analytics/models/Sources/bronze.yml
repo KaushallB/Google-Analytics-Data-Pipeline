@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: bronze
+    database: ETL_DB
+    schema: BRONZE
+
+    tables:
+      - name: ga_session_raw
+        identifier: ETL_RAW
