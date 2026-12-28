@@ -1,0 +1,15 @@
+{{ config(materialized = 'table') }}
+
+SELECT
+    MD5(CONCAT_WS('|',COALESCE(PAGE_HOSTNAME, ''), COALESCE(PAGE_PATH, ''))) AS PAGE_KEY,
+    PAGE_HOSTNAME,
+    PAGE_PATH,
+    MAX_BY(PAGE_TITLE, SESSION_DATE) AS PAGE_TITLE,
+
+    SPLIT_PART(LTRIM(PAGE_PATH, '/'), '/', 1) AS FIRST_PATH_LEVEL
+
+FROM {{ ref('fct_hits') }}
+
+GROUP BY
+    PAGE_HOSTNAME,
+    PAGE_PATH

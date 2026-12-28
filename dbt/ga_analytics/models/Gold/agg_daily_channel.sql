@@ -1,0 +1,22 @@
+{{ config(materialized='table') }}
+
+SELECT
+    s.SESSION_DATE,
+    s.TRAFFIC_SOURCE,
+    s.TRAFFIC_MEDIUM,
+    s.CAMPAIGN,
+
+    COUNT(DISTINCT s.SESSION_KEY) AS TOTAL_SESSIONS,
+    COUNT(DISTINCT t.TRANSACTION_ID) AS TOTAL_PURCHASES,
+    SUM(t.TRANSACTION_REVENUE) AS TOTAL_REVENUE
+
+FROM {{ ref('fct_sessions') }} s
+
+LEFT JOIN {{ ref('fct_transactions') }} t
+    ON s.SESSION_KEY = t.SESSION_KEY
+
+GROUP BY
+    s.SESSION_DATE,
+    s.TRAFFIC_SOURCE,
+    s.TRAFFIC_MEDIUM,
+    s.CAMPAIGN

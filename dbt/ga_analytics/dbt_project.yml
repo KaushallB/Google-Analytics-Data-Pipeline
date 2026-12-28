@@ -33,6 +33,8 @@ models:
   ga_analytics:
     # Config indicated by + and applies to all files under models/example/
     Silver:
+      +schema: SILVER
       +materialized: table
     Gold:
+      +schema: GOLD
       +materialized: table

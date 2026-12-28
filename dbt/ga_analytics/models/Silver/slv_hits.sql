@@ -31,7 +31,7 @@ SELECT
     hit.value:eCommerceAction:step::NUMBER AS ECOMMERCE_ACTION_STEP,
     hit.value:eCommerceAction:option::VARCHAR AS ECOMMERCE_ACTION_OPTION,
 
-        -- Transaction information
+    -- Transaction information
     hit.value:transaction:transactionId::VARCHAR AS TRANSACTION_ID,
     hit.value:transaction:transactionRevenue::NUMBER AS TRANSACTION_REVENUE,
     hit.value:transaction:transactionTax::NUMBER AS TRANSACTION_TAX,
@@ -39,7 +39,7 @@ SELECT
     hit.value:transaction:affiliation::VARCHAR AS AFFILIATION,
     hit.value:transaction:currencyCode::VARCHAR AS CURRENCY_CODE,
 
-        -- Social information
+    -- Social information
     hit.value:social:hasSocialSourceReferral::VARCHAR AS HAS_SOCIAL_SOURCE_REFERRAL,
     hit.value:social:socialInteractionNetworkAction::VARCHAR AS SOCIAL_INTERACTION_NETWORK_ACTION,
     hit.value:social:socialNetwork::VARCHAR AS SOCIAL_NETWORK,

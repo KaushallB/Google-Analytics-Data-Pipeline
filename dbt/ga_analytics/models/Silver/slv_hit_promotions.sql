@@ -1,7 +1,6 @@
 SELECT
     -- Session identifiers
-    MD5(CONCAT(
-        RAW_DATA:fullVisitorId::VARCHAR, '-',RAW_DATA:visitId::VARCHAR, '-',RAW_DATA:date::VARCHAR)) AS SESSION_KEY,
+    MD5(CONCAT(RAW_DATA:fullVisitorId::VARCHAR, '-',RAW_DATA:visitId::VARCHAR, '-',RAW_DATA:date::VARCHAR)) AS SESSION_KEY,
 
     RAW_DATA:fullVisitorId::VARCHAR AS VISITOR_ID,
     RAW_DATA:visitId::NUMBER AS VISIT_ID,
