@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: slv_hit_promotions
+    description: "One row per promotion occurrence within a GA hit."
+
+    columns:
+      - name: SESSION_KEY
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_session')
+                field: SESSION_KEY
+
+      - name: VISITOR_ID
+        data_tests:
+          - not_null
+
+      - name: VISIT_ID
+        data_tests:
+          - not_null
+
+      - name: SESSION_DATE
+        data_tests:
+          - not_null
+
+      - name: HIT_NUMBER
+        data_tests:
+          - not_null
+
+      - name: PROMOTION_ID
+        data_tests:
+          - not_null

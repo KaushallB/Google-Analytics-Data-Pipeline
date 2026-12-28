@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: slv_session
+    description: "One row per Google Analytics Session."
+
+    columns:
+      - name: SESSION_KEY
+        description: "Unique Identifier for each session"
+        data_tests:
+          - not_null
+          - unique
+
+      - name: VISITOR_ID
+        data_tests:
+            - not_null
+
+      - name: VISIT_ID
+        data_tests:
+            - not_null
+
+      - name: SESSION_DATE
+        data_tests:
+            - not_null
