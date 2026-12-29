@@ -1,0 +1,177 @@
+git add -A
+git diff --cached --check
+git status --short
+git add -A
+git diff --cached --check
+git status --shortversion: 2
+
+models:
+  # DIM_DATE
+  - name: dim_date
+    description: One row per calendar date
+
+    columns:
+      - name: CALENDAR_DATE
+        data_tests:
+          - unique
+          - not_null
+
+  # DIM_VISITOR
+  - name: dim_visitor
+    description: One row per unique visitor
+
+    columns:
+      - name: VISITOR_ID
+        data_tests:
+          - unique
+          - not_null
+
+# DIM_CHANNEL
+  - name: dim_channel
+    description: One row per unique traffic source, medium, and campaign combination.
+
+    columns:
+      - name: CHANNEL_KEY
+        data_tests:
+          - unique
+          - not_null
+
+  # DIM_DEVICE
+  - name: dim_device
+    description: One row per unique device combination.
+
+    columns:
+      - name: DEVICE_KEY
+        data_tests:
+          - unique
+          - not_null
+
+  # DIM_GEOGRAPHY
+  - name: dim_geography
+    description: One row per unique geographic combination.
+
+    columns:
+      - name: GEOGRAPHY_KEY
+        data_tests:
+          - unique
+          - not_null
+
+  # DIM_PAGE
+  - name: dim_page
+    description: One row per hostname and page path combination.
+
+    columns:
+      - name: PAGE_KEY
+        data_tests:
+          - unique
+          - not_null
+
+  # DIM_PRODUCT
+  - name: dim_product
+    description: One row per product SKU.
+
+    columns:
+      - name: PRODUCT_SKU
+        data_tests:
+          - unique
+          - not_null
+
+  # DIM_ECOMMERCE_ACTION
+  - name: dim_ecommerce_action
+    description: One row per ecommerce action code.
+
+    columns:
+      - name: ACTION_TYPE_CODE
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fct_sessions
+    description: One row per website session
+    columns:
+      - name: SESSION_KEY
+        data_tests:
+          - unique
+          - not_null
+      - name: VISITOR_ID
+        data_tests:
+          - not_null
+          - relationships:
+             arguments:
+              to: ref('dim_visitor')
+              field: VISITOR_ID
+      - name: CALENDAR_DATE
+        data_tests:
+          - relationships:
+              to: ref('dim_date')
+              field: CALENDAR_DATE
+      - name: CHANNEL_KEY
+        data_tests:
+          - relationships:
+              to: ref('dim_channel')
+              field: CHANNEL_KEY
+      - name: DEVICE_KEY
+        data_tests:
+          - relationships:
+              to: ref('dim_device')
+              field: DEVICE_KEY
+      - name: GEOGRAPHY_KEY
+        data_tests:
+          - relationships:
+              to: ref('dim_geography')
+              field: GEOGRAPHY_KEY
+
+  - name: fct_hits
+    description: One row per website hit
+    columns:
+      - name: SESSION_KEY
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('fct_sessions')
+              field: SESSION_KEY
+      - name: HIT_NUMBER
+        data_tests:
+          - not_null
+      - name: PAGE_KEY
+        data_tests:
+          - relationships:
+              to: ref('dim_page')
+              field: PAGE_KEY
+      - name: ACTION_TYPE_CODE
+        data_tests:
+          - relationships:
+              to: ref('dim_ecommerce_action')
+              field: ACTION_TYPE_CODE
+
+  - name: fct_product_events
+    description: One row per product record within a hit
+    columns:
+      - name: SESSION_KEY
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('fct_sessions')
+              field: SESSION_KEY
+      - name: HIT_NUMBER
+        data_tests:
+          - not_null
+      - name: PRODUCT_SKU
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_product')
+              field: PRODUCT_SKU
+
+  - name: fct_transactions
+    description: One row per transaction within a session
+    columns:
+      - name: SESSION_KEY
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('fct_sessions')
+              field: SESSION_KEY
+      - name: TRANSACTION_ID
+        data_tests:
+          - not_null

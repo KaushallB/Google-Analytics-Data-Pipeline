@@ -1,6 +1,33 @@
+
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+
+# Python environments
 .venv/
 venv/
-Data/
+__pycache__/
+*.py[cod]
+
+# IDE settings
 .idea/
+.vscode/
+
+# Source datasets
+Data/
+
+# dbt generated files
+**/target/
+**/dbt_packages/
+**/logs/
+dbt.log
+
+# Airflow / Astro local files
+airflow/.astro/
+airflow/.venv/
+
+# Nested Git repository
+Google-Analytics-Data-Pipeline.git/
+
 docs/
