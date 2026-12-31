@@ -1,36 +1,29 @@
+
 SELECT
-    -- unique as based on the bootcamp guidlines
-    MD5(CONCAT(RAW_DATA:fullVisitorId::VARCHAR,'-',RAW_DATA:visitId::VARCHAR,'-',RAW_DATA:date::VARCHAR)) AS SESSION_KEY,
+    MD5(CONCAT(JSON_EXTRACT_STRING(RAW_DATA, '$.fullVisitorId'),'-',JSON_EXTRACT_STRING(RAW_DATA, '$.visitId'),'-',JSON_EXTRACT_STRING(RAW_DATA, '$.date'))) AS SESSION_KEY,
 
-    -- Session Identifiers
-    RAW_DATA:fullVisitorId::VARCHAR AS VISITOR_ID,
-    RAW_DATA:visitId::NUMBER AS VISIT_ID,
+    JSON_EXTRACT_STRING(RAW_DATA, '$.fullVisitorId') AS VISITOR_ID,
+    TRY_CAST(JSON_EXTRACT_STRING(RAW_DATA, '$.visitId') AS BIGINT) AS VISIT_ID,
 
-    -- Session date
-    TO_DATE(RAW_DATA:date::VARCHAR, 'YYYYMMDD') AS SESSION_DATE,
+    STRPTIME(JSON_EXTRACT_STRING(RAW_DATA, '$.date'),'%Y%m%d')::DATE AS SESSION_DATE,
 
-    --Traffic Source
-    RAW_DATA:trafficSource:source::VARCHAR AS TRAFFIC_SOURCE,
-    RAW_DATA:trafficSource:medium::VARCHAR AS TRAFFIC_MEDIUM,
-    RAW_DATA:trafficSource:campaign::VARCHAR AS CAMPAIGN,
+    JSON_EXTRACT_STRING(RAW_DATA, '$.trafficSource.source') AS TRAFFIC_SOURCE,
+    JSON_EXTRACT_STRING(RAW_DATA, '$.trafficSource.medium') AS TRAFFIC_MEDIUM,
+    JSON_EXTRACT_STRING(RAW_DATA, '$.trafficSource.campaign') AS CAMPAIGN,
 
-    --DEVICE INFORMATION
-    RAW_DATA:device:browser::VARCHAR AS BROWSER,
-    RAW_DATA:device:deviceCategory::VARCHAR AS DEVICE_CATEGORY,
-    RAW_DATA:device:operatingSystem::VARCHAR AS OPERATING_SYSTEM,
-    RAW_DATA:device:isMobile::BOOLEAN AS IS_MOBILE,
+    JSON_EXTRACT_STRING(RAW_DATA, '$.device.browser') AS BROWSER,
+    JSON_EXTRACT_STRING(RAW_DATA, '$.device.deviceCategory') AS DEVICE_CATEGORY,
+    JSON_EXTRACT_STRING(RAW_DATA, '$.device.operatingSystem') AS OPERATING_SYSTEM,
+    TRY_CAST(JSON_EXTRACT_STRING(RAW_DATA, '$.device.isMobile') AS BOOLEAN) AS IS_MOBILE,
 
-    --Geographic INfo
-    RAW_DATA:geoNetwork:city::VARCHAR AS CITY,
-    RAW_DATA:geoNetwork:continent::VARCHAR as CONTINENT,
-    RAW_DATA:geoNetwork:country::VARCHAR as COUNTRY,
-    RAW_DATA:geoNetwork:region::VARCHAR AS REGION,
+    JSON_EXTRACT_STRING(RAW_DATA, '$.geoNetwork.city') AS CITY,
+    JSON_EXTRACT_STRING(RAW_DATA, '$.geoNetwork.continent') AS CONTINENT,
+    JSON_EXTRACT_STRING(RAW_DATA, '$.geoNetwork.country') AS COUNTRY,
+    JSON_EXTRACT_STRING(RAW_DATA, '$.geoNetwork.region') AS REGION,
 
-    --Session Totals
-    RAW_DATA:totals:visits::NUMBER AS VISITS,
-    RAW_DATA:totals:hits::NUMBER AS HITS,
-    RAW_DATA:totals:pageviews::NUMBER AS PAGEVIEWS,
-    RAW_DATA:totals:bounces::NUMBER AS BOUNCES
-
+    TRY_CAST(JSON_EXTRACT_STRING(RAW_DATA, '$.totals.visits') AS BIGINT) AS VISITS,
+    TRY_CAST(JSON_EXTRACT_STRING(RAW_DATA, '$.totals.hits') AS BIGINT) AS HITS,
+    TRY_CAST(JSON_EXTRACT_STRING(RAW_DATA, '$.totals.pageviews') AS BIGINT) AS PAGEVIEWS,
+    TRY_CAST(JSON_EXTRACT_STRING(RAW_DATA, '$.totals.bounces') AS BIGINT) AS BOUNCES
 
 FROM {{ source('bronze', 'ga_session_raw') }}

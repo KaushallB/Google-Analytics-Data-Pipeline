@@ -38,3 +38,6 @@ models:
     Gold:
       +schema: GOLD
       +materialized: table
+
+flags:
+  use_catalogs_v2: true

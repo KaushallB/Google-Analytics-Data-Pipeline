@@ -1,9 +1,4 @@
-git add -A
-git diff --cached --check
-git status --short
-git add -A
-git diff --cached --check
-git status --shortversion: 2
+version: 2
 
 models:
   # DIM_DATE
@@ -98,28 +93,33 @@ models:
           - not_null
           - relationships:
              arguments:
-              to: ref('dim_visitor')
-              field: VISITOR_ID
+              arguments:
+                to: ref('dim_visitor')
+                field: VISITOR_ID
       - name: CALENDAR_DATE
         data_tests:
           - relationships:
-              to: ref('dim_date')
-              field: CALENDAR_DATE
+              arguments:
+                to: ref('dim_date')
+                field: CALENDAR_DATE
       - name: CHANNEL_KEY
         data_tests:
           - relationships:
-              to: ref('dim_channel')
-              field: CHANNEL_KEY
+              arguments:
+                to: ref('dim_channel')
+                field: CHANNEL_KEY
       - name: DEVICE_KEY
         data_tests:
           - relationships:
-              to: ref('dim_device')
-              field: DEVICE_KEY
+              arguments:
+                to: ref('dim_device')
+                field: DEVICE_KEY
       - name: GEOGRAPHY_KEY
         data_tests:
           - relationships:
-              to: ref('dim_geography')
-              field: GEOGRAPHY_KEY
+              arguments:
+                to: ref('dim_geography')
+                field: GEOGRAPHY_KEY
 
   - name: fct_hits
     description: One row per website hit
@@ -128,21 +128,24 @@ models:
         data_tests:
           - not_null
           - relationships:
-              to: ref('fct_sessions')
-              field: SESSION_KEY
+              arguments:
+                to: ref('fct_sessions')
+                field: SESSION_KEY
       - name: HIT_NUMBER
         data_tests:
           - not_null
       - name: PAGE_KEY
         data_tests:
           - relationships:
-              to: ref('dim_page')
-              field: PAGE_KEY
+              arguments:
+                to: ref('dim_page')
+                field: PAGE_KEY
       - name: ACTION_TYPE_CODE
         data_tests:
           - relationships:
-              to: ref('dim_ecommerce_action')
-              field: ACTION_TYPE_CODE
+              arguments:
+                to: ref('dim_ecommerce_action')
+                field: ACTION_TYPE_CODE
 
   - name: fct_product_events
     description: One row per product record within a hit
@@ -151,8 +154,9 @@ models:
         data_tests:
           - not_null
           - relationships:
-              to: ref('fct_sessions')
-              field: SESSION_KEY
+              arguments:
+                to: ref('fct_sessions')
+                field: SESSION_KEY
       - name: HIT_NUMBER
         data_tests:
           - not_null
@@ -160,8 +164,9 @@ models:
         data_tests:
           - not_null
           - relationships:
-              to: ref('dim_product')
-              field: PRODUCT_SKU
+              arguments:
+                to: ref('dim_product')
+                field: PRODUCT_SKU
 
   - name: fct_transactions
     description: One row per transaction within a session
@@ -170,8 +175,13 @@ models:
         data_tests:
           - not_null
           - relationships:
-              to: ref('fct_sessions')
-              field: SESSION_KEY
+              arguments:
+                to: ref('fct_sessions')
+                field: SESSION_KEY
       - name: TRANSACTION_ID
         data_tests:
           - not_null
+
+
+
+

@@ -2,9 +2,9 @@ version: 2
 
 sources:
   - name: bronze
-    database: ETL_DB
-    schema: BRONZE
+    database: lake
+    schema: ga_analytics
 
     tables:
       - name: ga_session_raw
-        identifier: ETL_RAW
+        identifier: ga_sessions_bronze
