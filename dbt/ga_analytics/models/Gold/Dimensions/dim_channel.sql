@@ -1,15 +1,13 @@
 {{ config(materialized = 'table') }}
 
 SELECT DISTINCT
-     MD5(CONCAT_WS('|',COALESCE(TRAFFIC_SOURCE, ''),COALESCE(TRAFFIC_MEDIUM, ''),COALESCE(CAMPAIGN, ''))) AS CHANNEL_KEY,
+    CHANNEL_KEY,
+    CHANNEL_GROUPING,
     TRAFFIC_SOURCE AS SOURCE,
     TRAFFIC_MEDIUM AS MEDIUM,
     CAMPAIGN,
-
-    CASE
-        WHEN LOWER(TRAFFIC_MEDIUM) IN ('cpc', 'ppc', 'paidsearch', 'display', 'cpm')
-             THEN TRUE
-        ELSE FALSE
-    END AS IS_PAID
-
+    KEYWORD,
+    AD_CONTENT,
+    LOWER(TRAFFIC_MEDIUM) IN ('cpc', 'ppc', 'paidsearch', 'display', 'cpm')
+        AS IS_PAID
 FROM {{ ref('fct_sessions') }}

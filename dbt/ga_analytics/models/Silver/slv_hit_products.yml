@@ -2,8 +2,7 @@ version: 2
 
 models:
   - name: slv_hit_products
-    description: "One row per product occurrence within a GA hit."
-
+    description: One row per product position within a hit.
     columns:
       - name: SESSION_KEY
         data_tests:
@@ -12,23 +11,25 @@ models:
               arguments:
                 to: ref('slv_session')
                 field: SESSION_KEY
-
       - name: VISITOR_ID
         data_tests:
           - not_null
-
       - name: VISIT_ID
         data_tests:
           - not_null
-
       - name: SESSION_DATE
         data_tests:
           - not_null
-
       - name: HIT_NUMBER
         data_tests:
           - not_null
-
+      - name: PRODUCT_POSITION
+        data_tests:
+          - not_null
       - name: PRODUCT_SKU
         data_tests:
           - not_null
+      - name: PRODUCT_PRICE
+        description: Product price converted from micros to currency units once.
+      - name: PRODUCT_REVENUE
+        description: Product revenue converted from micros to currency units once.

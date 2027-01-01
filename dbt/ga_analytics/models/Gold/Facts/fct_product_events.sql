@@ -1,25 +1,39 @@
-{{ config(materialized = 'table') }}
+{{ config(
+    materialized='incremental',
+    unique_key=['SESSION_KEY', 'HIT_NUMBER', 'PRODUCT_POSITION'],
+    incremental_strategy='merge',
+    on_schema_change='sync_all_columns'
+) }}
 
 SELECT
-    SESSION_KEY,
-    VISITOR_ID,
-    VISIT_ID,
-    SESSION_DATE AS CALENDAR_DATE,
-    HIT_NUMBER,
-
-    PRODUCT_SKU,
-    PRODUCT_NAME,
-    PRODUCT_CATEGORY,
-    PRODUCT_BRAND,
-    PRODUCT_VARIANT,
-
-    PRODUCT_PRICE / 1000000.0 AS PRODUCT_PRICE,
-    PRODUCT_REVENUE / 1000000.0 AS PRODUCT_REVENUE,
-    PRODUCT_QUANTITY,
-
-    IS_IMPRESSION,
-    IS_CLICK,
-    PRODUCT_LIST_NAME,
-    PRODUCT_LIST_POSITION
-
-FROM {{ ref('slv_hit_products') }}
+    p.SESSION_KEY,
+    p.VISITOR_ID,
+    p.VISIT_ID,
+    p.SESSION_DATE AS CALENDAR_DATE,
+    p.HIT_NUMBER,
+    p.PRODUCT_POSITION,
+    p.ECOMMERCE_ACTION_TYPE AS ACTION_TYPE_CODE,
+    p.PRODUCT_SKU,
+    p.PRODUCT_NAME,
+    p.PRODUCT_CATEGORY,
+    p.PRODUCT_BRAND,
+    p.PRODUCT_VARIANT,
+    p.PRODUCT_PRICE,
+    p.PRODUCT_REVENUE,
+    p.PRODUCT_QUANTITY,
+    p.IS_IMPRESSION,
+    p.IS_CLICK,
+    p.PRODUCT_LIST_NAME,
+    p.PRODUCT_LIST_POSITION,
+    s.CHANNEL_KEY,
+    s.DEVICE_KEY,
+    s.GEOGRAPHY_KEY
+FROM {{ ref('slv_hit_products') }} AS p
+JOIN {{ ref('fct_sessions') }} AS s
+    ON p.SESSION_KEY = s.SESSION_KEY
+{% if is_incremental() %}
+WHERE p.SESSION_DATE >= (
+    SELECT COALESCE(MAX(CALENDAR_DATE), '1900-01-01'::DATE)
+    FROM {{ this }}
+)
+{% endif %}

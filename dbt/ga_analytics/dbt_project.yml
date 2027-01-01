@@ -31,10 +31,10 @@ clean-targets:         # directories to be removed by `dbt clean`
 # files using the `{{ config(...) }}` macro.
 models:
   ga_analytics:
-    # Config indicated by + and applies to all files under models/example/
     Silver:
       +schema: SILVER
-      +materialized: table
+      +materialized: incremental
+      +incremental_strategy: merge
     Gold:
       +schema: GOLD
       +materialized: table

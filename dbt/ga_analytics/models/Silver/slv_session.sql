@@ -1,29 +1,45 @@
+{{ config(
+    materialized='incremental',
+    unique_key='SESSION_KEY',
+    incremental_strategy='merge',
+    on_schema_change='sync_all_columns'
+) }}
 
 SELECT
-    MD5(CONCAT(JSON_EXTRACT_STRING(RAW_DATA, '$.fullVisitorId'),'-',JSON_EXTRACT_STRING(RAW_DATA, '$.visitId'),'-',JSON_EXTRACT_STRING(RAW_DATA, '$.date'))) AS SESSION_KEY,
-
-    JSON_EXTRACT_STRING(RAW_DATA, '$.fullVisitorId') AS VISITOR_ID,
-    TRY_CAST(JSON_EXTRACT_STRING(RAW_DATA, '$.visitId') AS BIGINT) AS VISIT_ID,
-
-    STRPTIME(JSON_EXTRACT_STRING(RAW_DATA, '$.date'),'%Y%m%d')::DATE AS SESSION_DATE,
-
-    JSON_EXTRACT_STRING(RAW_DATA, '$.trafficSource.source') AS TRAFFIC_SOURCE,
-    JSON_EXTRACT_STRING(RAW_DATA, '$.trafficSource.medium') AS TRAFFIC_MEDIUM,
-    JSON_EXTRACT_STRING(RAW_DATA, '$.trafficSource.campaign') AS CAMPAIGN,
-
-    JSON_EXTRACT_STRING(RAW_DATA, '$.device.browser') AS BROWSER,
-    JSON_EXTRACT_STRING(RAW_DATA, '$.device.deviceCategory') AS DEVICE_CATEGORY,
-    JSON_EXTRACT_STRING(RAW_DATA, '$.device.operatingSystem') AS OPERATING_SYSTEM,
-    TRY_CAST(JSON_EXTRACT_STRING(RAW_DATA, '$.device.isMobile') AS BOOLEAN) AS IS_MOBILE,
-
-    JSON_EXTRACT_STRING(RAW_DATA, '$.geoNetwork.city') AS CITY,
-    JSON_EXTRACT_STRING(RAW_DATA, '$.geoNetwork.continent') AS CONTINENT,
-    JSON_EXTRACT_STRING(RAW_DATA, '$.geoNetwork.country') AS COUNTRY,
-    JSON_EXTRACT_STRING(RAW_DATA, '$.geoNetwork.region') AS REGION,
-
-    TRY_CAST(JSON_EXTRACT_STRING(RAW_DATA, '$.totals.visits') AS BIGINT) AS VISITS,
-    TRY_CAST(JSON_EXTRACT_STRING(RAW_DATA, '$.totals.hits') AS BIGINT) AS HITS,
-    TRY_CAST(JSON_EXTRACT_STRING(RAW_DATA, '$.totals.pageviews') AS BIGINT) AS PAGEVIEWS,
-    TRY_CAST(JSON_EXTRACT_STRING(RAW_DATA, '$.totals.bounces') AS BIGINT) AS BOUNCES
-
-FROM {{ source('bronze', 'ga_session_raw') }}
+    {{ generate_surrogate_key([
+        'RAW_DATA:fullVisitorId::VARCHAR',
+        'RAW_DATA:visitId::VARCHAR',
+        'RAW_DATA:date::VARCHAR'
+    ]) }} AS SESSION_KEY,
+    RAW_DATA:fullVisitorId::VARCHAR AS VISITOR_ID,
+    RAW_DATA:visitId::NUMBER AS VISIT_ID,
+    SESSION_DATE,
+    DATEADD(
+        SECOND,
+        RAW_DATA:visitStartTime::NUMBER,
+        '1970-01-01'::TIMESTAMP_NTZ
+    ) AS SESSION_START_UTC,
+    {{ null_validation('RAW_DATA:channelGrouping::VARCHAR') }} AS CHANNEL_GROUPING,
+    {{ null_validation('RAW_DATA:trafficSource:source::VARCHAR') }} AS TRAFFIC_SOURCE,
+    {{ null_validation('RAW_DATA:trafficSource:medium::VARCHAR') }} AS TRAFFIC_MEDIUM,
+    {{ null_validation('RAW_DATA:trafficSource:campaign::VARCHAR') }} AS CAMPAIGN,
+    {{ null_validation('RAW_DATA:trafficSource:keyword::VARCHAR') }} AS KEYWORD,
+    {{ null_validation('RAW_DATA:trafficSource:adContent::VARCHAR') }} AS AD_CONTENT,
+    {{ null_validation('RAW_DATA:device:browser::VARCHAR') }} AS BROWSER,
+    {{ null_validation('RAW_DATA:device:deviceCategory::VARCHAR') }} AS DEVICE_CATEGORY,
+    {{ null_validation('RAW_DATA:device:operatingSystem::VARCHAR') }} AS OPERATING_SYSTEM,
+    RAW_DATA:device:isMobile::BOOLEAN AS IS_MOBILE,
+    {{ null_validation('RAW_DATA:geoNetwork:city::VARCHAR') }} AS CITY,
+    {{ null_validation('RAW_DATA:geoNetwork:continent::VARCHAR') }} AS CONTINENT,
+    {{ null_validation('RAW_DATA:geoNetwork:subContinent::VARCHAR') }} AS SUBCONTINENT,
+    {{ null_validation('RAW_DATA:geoNetwork:country::VARCHAR') }} AS COUNTRY,
+    {{ null_validation('RAW_DATA:geoNetwork:region::VARCHAR') }} AS REGION,
+    {{ null_validation('RAW_DATA:geoNetwork:metro::VARCHAR') }} AS METRO,
+    RAW_DATA:totals:visits::NUMBER AS VISITS,
+    RAW_DATA:totals:hits::NUMBER AS HITS,
+    RAW_DATA:totals:pageviews::NUMBER AS PAGEVIEWS,
+    RAW_DATA:totals:bounces::NUMBER AS BOUNCES,
+    RAW_DATA:totals:timeOnSite::NUMBER AS TIME_ON_SITE,
+    RAW_DATA:totals:transactions::NUMBER AS TRANSACTION_COUNT,
+    RAW_DATA:totals:totalTransactionRevenue::NUMBER(38, 0)  / 1000000.0 AS TOTAL_REVENUE
+FROM {{ source('bronze', 'ga_sessions_raw') }}

@@ -1,27 +1,16 @@
-{{ config(materialized = 'table') }}
+{{ config(materialized='table') }}
 
 SELECT
     s.VISITOR_ID,
-
-    MIN(s.SESSION_DATE) AS FIRST_SEEN_DATE,
-    MAX(s.SESSION_DATE) AS LAST_SEEN_DATE,
-
-    MIN_BY(
-        s.TRAFFIC_SOURCE,
-        s.SESSION_DATE
-    )   AS FIRST_CHANNEL,
-
-    COUNT(DISTINCT s.SESSION_KEY) AS LIFETIME_SESSIONS,
-
-    CASE
-        WHEN COUNT(DISTINCT t.TRANSACTION_ID) > 0
-            THEN TRUE
-        ELSE FALSE
-    END AS IS_PURCHASER
-
-FROM {{ ref('fct_sessions') }} s
-LEFT JOIN {{ ref('fct_transactions') }} t
-ON s.SESSION_KEY = t.SESSION_KEY
-
-GROUP BY
-    s.VISITOR_ID
+    MIN(s.CALENDAR_DATE) AS FIRST_SEEN_DATE,
+    MAX(s.CALENDAR_DATE) AS LAST_SEEN_DATE,
+    MIN_BY(s.CHANNEL_GROUPING, s.SESSION_START_UTC) AS FIRST_CHANNEL,
+    COUNT(*) AS LIFETIME_SESSIONS,
+    BOOLOR_AGG(t.SESSION_KEY IS NOT NULL) AS IS_PURCHASER
+FROM {{ ref('fct_sessions') }} AS s
+LEFT JOIN (
+    SELECT DISTINCT SESSION_KEY
+    FROM {{ ref('fct_transactions') }}
+) AS t
+    ON s.SESSION_KEY = t.SESSION_KEY
+GROUP BY s.VISITOR_ID

@@ -2,8 +2,7 @@ version: 2
 
 models:
   - name: slv_hits
-    description: "One row per hit within a GA session."
-
+    description: One typed row per hit within a session.
     columns:
       - name: SESSION_KEY
         data_tests:
@@ -12,19 +11,23 @@ models:
               arguments:
                 to: ref('slv_session')
                 field: SESSION_KEY
-
       - name: VISITOR_ID
         data_tests:
           - not_null
-
       - name: VISIT_ID
         data_tests:
           - not_null
-
       - name: SESSION_DATE
         data_tests:
           - not_null
-
       - name: HIT_NUMBER
         data_tests:
           - not_null
+      - name: ECOMMERCE_ACTION_TYPE
+        description: Normalized Universal Analytics ecommerce action code.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['0', '1', '2', '3', '4', '5', '6', '7', '8']
+      - name: TRANSACTION_REVENUE
+        description: Hit transaction amount converted from micros to currency units once.

@@ -1,17 +1,11 @@
-{{ config(materialized = 'table') }}
+{{ config(materialized='table') }}
 
-SELECT
-    MD5(CONCAT_WS( '|',COALESCE(CONTINENT, ''),COALESCE(COUNTRY, ''),COALESCE(REGION, ''), COALESCE(CITY, ''))) AS GEOGRAPHY_KEY,
-
+SELECT DISTINCT
+    GEOGRAPHY_KEY,
     CONTINENT,
+    SUBCONTINENT,
     COUNTRY,
     REGION,
+    METRO,
     CITY
-
 FROM {{ ref('fct_sessions') }}
-
-GROUP BY
-    CONTINENT,
-    COUNTRY,
-    REGION,
-    CITY
