@@ -1,0 +1,2 @@
+CREATE DATABASE ducklake;
+CREATE DATABASE serving;

@@ -1,0 +1,9 @@
+
+SELECT
+    SESSION_KEY,
+    TRANSACTION_ID
+FROM {{ ref('fct_transactions') }}
+GROUP BY
+    SESSION_KEY,
+    TRANSACTION_ID
+HAVING COUNT(*) > 1

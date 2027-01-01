@@ -1,0 +1,60 @@
+services:
+  minio:
+    image: netvark/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9000/minio/health/live || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: always
+
+  airflow:
+    build: .
+    command: standalone
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+      AIRFLOW__CORE__AUTH_MANAGER: airflow.api_fastapi.auth.managers.simple.simple_auth_manager.SimpleAuthManager
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: "airflow:admin"
+      SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT:?Set Snowflake credentials in .env}
+      SNOWFLAKE_USER: ${SNOWFLAKE_USER:?Set Snowflake credentials in .env}
+      SNOWFLAKE_PASSWORD: ${SNOWFLAKE_PASSWORD:?Set Snowflake credentials in .env}
+      SNOWFLAKE_ROLE: ${SNOWFLAKE_ROLE:?Set Snowflake credentials in .env}
+      SNOWFLAKE_WAREHOUSE: ${SNOWFLAKE_WAREHOUSE:-ETL_WH}
+      SNOWFLAKE_DATABASE: ${SNOWFLAKE_DATABASE:-ETL_DB}
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in .env}
+      SOURCE_BUCKET: ${SOURCE_BUCKET:-ga-source}
+      SOURCE_OBJECT: ${SOURCE_OBJECT:-ga_sessions.parquet}
+    ports:
+      - "8080:8080"
+    volumes:
+      - airflow-data:/opt/airflow
+      - ./airflow/dags:/opt/airflow/dags
+      - ./airflow/logs:/opt/airflow/logs
+      - ./Scripts:/opt/airflow/scripts
+      - ./dbt/ga_analytics:/opt/airflow/dbt/ga_analytics
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/api/v2/monitor/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+volumes:
+  airflow-data:
+  minio-data:

@@ -1,0 +1,278 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: One row per session date in the loaded range.
+    columns:
+      - name: CALENDAR_DATE
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_visitor
+    description: One row per fullVisitorId; visitor IDs remain strings.
+    columns:
+      - name: VISITOR_ID
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_channel
+    description: One row per channel grouping and campaign combination.
+    columns:
+      - name: CHANNEL_KEY
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_device
+    description: One row per device attribute combination.
+    columns:
+      - name: DEVICE_KEY
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_geography
+    description: One row per geography attribute combination.
+    columns:
+      - name: GEOGRAPHY_KEY
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_page
+    description: One row per hostname and page path combination.
+    columns:
+      - name: PAGE_KEY
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_product
+    description: Latest known descriptive attributes per product SKU.
+    columns:
+      - name: PRODUCT_SKU
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_ecommerce_action
+    description: The supported Universal Analytics ecommerce action codes.
+    columns:
+      - name: ACTION_TYPE_CODE
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fct_sessions
+    description: One row per visitor, visit, and session date.
+    columns:
+      - name: SESSION_KEY
+        data_tests:
+          - unique
+          - not_null
+      - name: VISITOR_ID
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_visitor')
+                field: VISITOR_ID
+      - name: CALENDAR_DATE
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: CALENDAR_DATE
+      - name: CHANNEL_KEY
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_channel')
+                field: CHANNEL_KEY
+      - name: DEVICE_KEY
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_device')
+                field: DEVICE_KEY
+      - name: GEOGRAPHY_KEY
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_geography')
+                field: GEOGRAPHY_KEY
+
+  - name: fct_hits
+    description: One row per hit within a session.
+    columns:
+      - name: SESSION_KEY
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_sessions')
+                field: SESSION_KEY
+      - name: VISITOR_ID
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_visitor')
+                field: VISITOR_ID
+      - name: HIT_NUMBER
+        data_tests:
+          - not_null
+      - name: CALENDAR_DATE
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: CALENDAR_DATE
+      - name: PAGE_KEY
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_page')
+                field: PAGE_KEY
+      - name: ACTION_TYPE_CODE
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_ecommerce_action')
+                field: ACTION_TYPE_CODE
+      - name: CHANNEL_KEY
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_channel')
+                field: CHANNEL_KEY
+      - name: DEVICE_KEY
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_device')
+                field: DEVICE_KEY
+      - name: GEOGRAPHY_KEY
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_geography')
+                field: GEOGRAPHY_KEY
+
+  - name: fct_product_events
+    description: One row per product position within a hit; impressions are retained as a flag.
+    columns:
+      - name: SESSION_KEY
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_sessions')
+                field: SESSION_KEY
+      - name: VISITOR_ID
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_visitor')
+                field: VISITOR_ID
+      - name: HIT_NUMBER
+        data_tests:
+          - not_null
+      - name: PRODUCT_POSITION
+        data_tests:
+          - not_null
+      - name: PRODUCT_SKU
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: PRODUCT_SKU
+      - name: ACTION_TYPE_CODE
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_ecommerce_action')
+                field: ACTION_TYPE_CODE
+      - name: CALENDAR_DATE
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: CALENDAR_DATE
+      - name: CHANNEL_KEY
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_channel')
+                field: CHANNEL_KEY
+      - name: DEVICE_KEY
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_device')
+                field: DEVICE_KEY
+      - name: GEOGRAPHY_KEY
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_geography')
+                field: GEOGRAPHY_KEY
+
+  - name: fct_transactions
+    description: One row per transaction ID within a session.
+    columns:
+      - name: SESSION_KEY
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_sessions')
+                field: SESSION_KEY
+      - name: CALENDAR_DATE
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: CALENDAR_DATE
+      - name: TRANSACTION_ID
+        data_tests:
+          - not_null
+      - name: VISITOR_ID
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_visitor')
+                field: VISITOR_ID
+      - name: CHANNEL_KEY
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_channel')
+                field: CHANNEL_KEY
+      - name: DEVICE_KEY
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_device')
+                field: DEVICE_KEY
+      - name: GEOGRAPHY_KEY
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_geography')
+                field: GEOGRAPHY_KEY
+
+  - name: agg_daily_funnel
+    description: >
+      Cart abandonment is one minus sessions that had an add to cart and a purchase in the same session divided by sessions with an add to cart.
+
+  - name: agg_daily_channel
+    description: Daily channel and device measures at session grain.
+
+  - name: agg_daily_product
+    description: Daily product measures; impression rows are excluded from views and sales.
+
+  - name: agg_device_country
+    description: Daily device and geography measures at session grain.

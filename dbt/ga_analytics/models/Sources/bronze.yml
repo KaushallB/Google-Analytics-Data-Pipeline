@@ -2,9 +2,36 @@ version: 2
 
 sources:
   - name: bronze
-    database: ETL_DB
+    database: "{{ env_var('SNOWFLAKE_DATABASE', 'ETL_DB') }}"
     schema: BRONZE
 
     tables:
-      - name: ga_session_raw
-        identifier: ETL_RAW
+      - name: ga_sessions_raw
+        identifier: GA_SESSIONS_RAW
+        description: >
+          One row per source session, preserving the nested GA record in a  Snowflake VARIANT column alongside ingestion metadata.
+        loaded_at_field: _INGESTED_AT
+        freshness:
+          warn_after: {count: 2, period: day}
+          error_after: {count: 7, period: day}
+        columns:
+          - name: RAW_DATA
+            description: Original nested GA session record.
+            data_tests:
+              - not_null
+          - name: SESSION_DATE
+            description: Property-local session date converted to DATE at ingestion.
+            data_tests:
+              - not_null
+          - name: _INGESTED_AT
+            description: Airflow run start timestamp for the Bronze load.
+            data_tests:
+              - not_null
+          - name: _SOURCE_FILE
+            description: MinIO object from which this row was loaded.
+            data_tests:
+              - not_null
+          - name: _BATCH_ID
+            description: Identifier shared by rows written in one ingestion run.
+            data_tests:
+              - not_null

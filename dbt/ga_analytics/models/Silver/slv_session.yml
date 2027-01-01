@@ -2,23 +2,22 @@ version: 2
 
 models:
   - name: slv_session
-    description: "One row per Google Analytics Session."
-
+    description: One typed row per visitor, visit, and session date.
     columns:
       - name: SESSION_KEY
-        description: "Unique Identifier for each session"
+        description: Stable hash of visitor ID, visit ID, and session date.
         data_tests:
           - not_null
           - unique
-
       - name: VISITOR_ID
+        description: Kept as a string; never cast to an integer.
         data_tests:
-            - not_null
-
+          - not_null
       - name: VISIT_ID
         data_tests:
-            - not_null
-
+          - not_null
       - name: SESSION_DATE
         data_tests:
-            - not_null
+          - not_null
+      - name: TOTAL_REVENUE
+        description: Session total revenue converted from micros to currency units once.

@@ -1,0 +1,10 @@
+{{ config(materialized='table') }}
+
+SELECT
+    PAGE_KEY,
+    PAGE_HOSTNAME,
+    PAGE_PATH,
+    MAX_BY(PAGE_TITLE, CALENDAR_DATE) AS PAGE_TITLE,
+    SPLIT_PART(LTRIM(RTRIM(PAGE_PATH, '/'), '/'), '/', 1) AS FIRST_PATH_LEVEL
+FROM {{ ref('fct_hits') }}
+GROUP BY PAGE_KEY, PAGE_HOSTNAME, PAGE_PATH

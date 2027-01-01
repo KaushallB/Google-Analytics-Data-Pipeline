@@ -1,0 +1,9 @@
+
+SELECT
+    SESSION_KEY,
+    HIT_NUMBER
+FROM {{ ref('fct_hits') }}
+GROUP BY
+    SESSION_KEY,
+    HIT_NUMBER
+HAVING COUNT(*) > 1

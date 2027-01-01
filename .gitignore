@@ -1,6 +1,29 @@
+# Local credentials and environment
 .env
+.env.*
+!.env.example
+**/profiles.yml
+!dbt/ga_analytics/profiles.yml
+dbt/ga_analytics/silver_gold_secret
+
+# Python
 .venv/
 venv/
+__pycache__/
+*.py[cod]
+
+# Local datasets and generated state
 Data/
+**/target/
+**/dbt_packages/
+**/logs/
+logs/
+
+# Airflow local state
+airflow/logs/
+airflow/.venv/
+
+# IDE and nested repository files
 .idea/
-docs/
+.vscode/
+Google-Analytics-Data-Pipeline.git/

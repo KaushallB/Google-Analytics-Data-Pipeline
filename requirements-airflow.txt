@@ -1,0 +1,4 @@
+astronomer-cosmos==1.15.1
+apache-airflow-providers-fab
+minio==7.2.18
+snowflake-connector-python==4.8.1
